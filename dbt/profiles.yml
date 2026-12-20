@@ -1,0 +1,14 @@
+# How dbt connects to our private Postgres. No password: Postgres checks
+# your Ubuntu user name instead, and only accepts local connections.
+dhis2:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('HOME') }}/.local/share/dhis2-pipeline/run"
+      port: 5433
+      user: "{{ env_var('USER') }}"
+      password: ""
+      dbname: dhis2
+      schema: analytics
+      threads: 4

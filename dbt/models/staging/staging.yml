@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: stg_org_units
+    description: One row per place, with the district it belongs to.
+    columns:
+      - name: org_unit_id
+        data_tests: [unique, not_null]
+      - name: level_name
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [National, District, Chiefdom, Facility]
+              config:
+                where: "not is_practice"   # real places must use the four known levels
+      - name: district_id
+        description: Empty only for the country itself.
+        data_tests:
+          - not_null:
+              config:
+                where: "level >= 2"
+  - name: stg_data_sets
+    columns:
+      - name: data_set_id
+        data_tests: [unique, not_null]
+  - name: stg_indicators
+    columns:
+      - name: indicator_id
+        data_tests: [unique, not_null]
+  - name: stg_data_elements
+    columns:
+      - name: data_element_id
+        data_tests: [unique, not_null]
+  - name: stg_analytics_values
+    columns:
+      - name: org_unit_id
+        description: Every number must point to a place we know.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_org_units')
+                field: org_unit_id
+      - name: value_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [indicator, data_element, reporting_rate, expected_reports, actual_reports, actual_reports_on_time]

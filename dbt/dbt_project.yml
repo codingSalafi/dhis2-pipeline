@@ -1,0 +1,34 @@
+name: dhis2_pipeline
+version: "1.0.0"
+profile: dhis2
+
+vars:
+  # A district that sends in fewer forms than this is flagged.
+  low_reporting_pct: 80
+
+  # Trust score: points for each check. They add up to 100.
+  # These are our judgement, not an official standard.
+  points_filled: 40       # forms have dose numbers on them
+  points_received: 30     # forms arrived
+  points_no_odd_month: 15 # no wildly unusual month
+  points_penta: 15        # no more third Penta doses than first doses over the year
+
+  # A month is odd when it is this many times the clinic's usual AND this many doses above it.
+  odd_month_times: 5
+  odd_month_min_extra: 50
+  odd_month_min_months: 6 # need at least this many months to know what is usual
+
+  # Labels
+  high_score: 80
+  medium_score: 50
+
+models:
+  dhis2_pipeline:
+    staging:
+      +schema: staging
+      +materialized: view   # a saved query, always up to date, cheap to rebuild
+    marts:
+      +schema: marts
+      +materialized: table  # stored results, fast for dashboards
+      +grants:
+        select: [superset_reader]  # dbt replaces tables on every build, so it renews Superset's read permission too

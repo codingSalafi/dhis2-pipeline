@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: fct_district_coverage
+    description: Coverage by district, year and indicator, with the reporting rate and warning flags.
+    columns:
+      - name: district_name
+        data_tests: [not_null]
+      - name: coverage_pct
+        data_tests: [not_null]
+      - name: reporting_pct
+        description: Share of Child Health forms received. Empty for antenatal care.
+  - name: fct_facility_month
+    description: One row per clinic per month. Did it send the Child Health form, and what doses did it report?
+    columns:
+      - name: facility_id
+        data_tests: [not_null]
+      - name: month
+        data_tests: [not_null]
+      - name: district_name
+        data_tests: [not_null]
+  - name: fct_facility_quality
+    description: One row per clinic per year. How far can its Child Health reports be trusted?
+    columns:
+      - name: facility_id
+        data_tests: [not_null]
+      - name: trust_label
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [High, Medium, Low, No numbers]
+      - name: trust_score
+        description: 0 to 100. Empty when the clinic reported no doses at all.
+  - name: fct_district_quality
+    description: One row per district per year, counting its clinics by trust label.
+    columns:
+      - name: district_id
+        data_tests: [not_null]
+  - name: fct_clinic_followup
+    description: The call list. One row per clinic that needs a follow-up, with its reasons.
+    columns:
+      - name: facility_id
+        data_tests: [unique, not_null]
+      - name: priority
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3]
+                quote: false
+      - name: reasons
+        data_tests: [not_null]

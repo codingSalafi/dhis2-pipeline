@@ -1,0 +1,27 @@
+version: 2
+
+sources:
+  - name: dhis2
+    description: Raw copies of what the DHIS2 demo server returned. Loaded by load.py.
+    schema: raw
+    tables:
+      - name: org_units
+        columns:
+          - name: id
+            data_tests: [unique, not_null]
+      - name: data_sets
+        columns:
+          - name: id
+            data_tests: [unique, not_null]
+      - name: indicators
+        columns:
+          - name: id
+            data_tests: [unique, not_null]
+      - name: data_elements
+        columns:
+          - name: id
+            data_tests: [unique, not_null]
+      - name: analytics_values
+        columns:
+          - name: value
+            data_tests: [not_null]

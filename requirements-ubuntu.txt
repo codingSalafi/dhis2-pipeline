@@ -1,0 +1,4 @@
+# Python packages for the Ubuntu side of the project.
+psycopg[binary]>=3.2
+dbt-core==1.12.8
+dbt-postgres~=1.11.0

@@ -1,0 +1,5 @@
+# Use the exact package versions Apache tested with this release.
+-c superset/constraints.txt
+apache-superset==6.1.0
+psycopg2-binary
+rich   # Superset 6.1 needs this to start but does not list it

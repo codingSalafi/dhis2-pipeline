@@ -1,0 +1,3 @@
+# Keep Unix line endings so the .sh scripts still run in Ubuntu after a Windows checkout.
+* text=auto eol=lf
+*.jpg binary

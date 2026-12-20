@@ -1,0 +1,11 @@
+[project]
+name = "dhis2-pipeline"
+version = "0.1.0"
+description = "DHIS2 to Postgres to dbt to Superset, with data-quality scoring"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.32",
+    "python-dotenv>=1.0",
+    "chardet>=5,<6",
+    "psycopg[binary]>=3.2",
+]
