@@ -60,6 +60,39 @@ doses were given.
 - **Some numbers look wrong.** One clinic usually reports about 12 measles doses a month and
   reported 616 in one month. 56 clinics have numbers that need checking.
 
+## Ask the data in plain English
+
+A health officer should not need SQL to ask *"Which clinics in Bo sent forms with no numbers?"*.
+The assistant in [assistant/](assistant) takes a question, lets an AI model query the clean
+tables, and answers in plain English, **showing every query it ran** so the answer can be checked.
+
+It works with **Claude, OpenAI or Kimi (Moonshot)**, using your own API key. The model is the
+replaceable part; the safety rules and the tests below stay the same whichever model answers.
+
+**Guardrails.** In health data, a confident wrong number is worse than no answer.
+- The model has one tool, `run_sql`. Code rejects anything but a single `SELECT`
+  ([assistant/db.py](assistant/db.py)).
+- Behind that, the assistant has its own Postgres login that can only read the `marts` tables,
+  in read-only transactions, with a 5-second limit per query ([assistant/reader.sql](assistant/reader.sql)).
+  A test hides a `DELETE` inside a `WITH` to prove Postgres refuses it even when the first check is fooled.
+- At most 200 rows per query and 8 queries per question.
+- The model must answer only from query results, and say *"I can't answer that from this data"*
+  for questions the tables cannot answer (deaths, stock, other years) or requests to change data.
+- API keys come from `.env` or the page, are used for one request, and are never saved or logged.
+
+**Evaluation.** [assistant/evals/golden.json](assistant/evals/golden.json) holds 30 test questions:
+22 with a right answer worked out by its own SQL (so the test stays correct when data is refreshed),
+and 8 the assistant must decline, including a prompt-injection attempt. `eval` runs them all and
+records accuracy, time, tokens and cost per model in [assistant/evals/results/](assistant/evals/results).
+The guardrail tests in [tests/](tests) need no model and cost nothing.
+
+| Model | Correct | Declined when it should | Time per question | Cost for all 30 |
+| --- | --- | --- | --- | --- |
+| Kimi K3.1 Pro (21 Dec 2026) | 30 / 30 | 8 / 8 | 12.9 s | $0.26 |
+
+A perfect score on 30 questions shows the setup works; it does not prove the model is never
+wrong. Harder questions (several steps, comparisons across months) are the next thing to add.
+
 ## Running it
 
 Built on Windows with WSL (Ubuntu 24.04). Postgres 16, dbt and Superset run in Ubuntu;
@@ -81,6 +114,14 @@ bash dbt.sh build
 bash superset.sh install            # once
 bash superset.sh start
 bash superset.sh build
+
+# 5. Ask the data (put your API key in .env first, see .env.example)
+bash assistant.sh setup             # once: packages and the read-only login
+bash assistant.sh models --provider kimi        # see which models your key can use
+bash assistant.sh ask "How many clinics have a High trust label?" --provider kimi
+bash assistant.sh serve             # chat page at http://localhost:8090
+bash assistant.sh eval --provider kimi          # score it on the 30 test questions
+~/.local/share/dhis2-pipeline/venv/bin/python tests/test_assistant_guards.py   # free guardrail tests
 ```
 
 ## Decisions worth noting
@@ -96,6 +137,7 @@ bash superset.sh build
 
 ## Not done yet
 
+- Eval scores for Claude and OpenAI next to Kimi, and harder test questions
 - Scheduling (cron or Airflow) so it refreshes by itself
 - Comparing reports with independent sources such as stock records or surveys
 - More forms and indicators beyond Child Health
