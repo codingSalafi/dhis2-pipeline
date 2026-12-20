@@ -66,6 +66,8 @@ A health officer should not need SQL to ask *"Which clinics in Bo sent forms wit
 The assistant in [assistant/](assistant) takes a question, lets an AI model query the clean
 tables, and answers in plain English, **showing every query it ran** so the answer can be checked.
 
+![The chat page answering a question about Kambia, with the query it ran](docs/assistant.png)
+
 It works with **Claude, OpenAI or Kimi (Moonshot)**, using your own API key. The model is the
 replaceable part; the safety rules and the tests below stay the same whichever model answers.
 

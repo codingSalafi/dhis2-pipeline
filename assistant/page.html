@@ -91,7 +91,14 @@ function showProvider() {
   $("key").placeholder = p.has_key ? "Leave empty to use the key in .env" : "Paste your API key";
 }
 
+// Models often mark key figures with **bold**; show that as bold, after escaping everything else.
+function rich(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
 function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+// A link like /?q=...&provider=kimi fills in the question and asks it, so a question can be shared.
+const params = new URLSearchParams(location.search);
+if (params.get("provider")) $("provider").value = params.get("provider");
+if (params.get("q")) { $("question").value = params.get("q"); setTimeout(askIt, 300); }
 
 $("question").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); askIt(); } });
 $("ask").onclick = askIt;
@@ -111,9 +118,9 @@ async function askIt() {
       `<p class="outcome">Query ${i + 1}: ${esc(q.outcome)}</p><pre>${esc(q.sql)}</pre>`).join("");
     const cost = a.cost_usd != null ? ` · $${a.cost_usd}` : "";
     box.innerHTML =
-      `<div class="answer">${esc(a.text || "(no answer)")}</div>` +
+      `<div class="answer">${rich(a.text || "(no answer)")}</div>` +
       (a.stopped ? `<p class="error">${esc(a.stopped)}</p>` : "") +
-      (a.queries.length ? `<details><summary>${a.queries.length} ${a.queries.length === 1 ? "query" : "queries"} run</summary>${queries}</details>` : "") +
+      (a.queries.length ? `<details${params.get("q") ? " open" : ""}><summary>${a.queries.length} ${a.queries.length === 1 ? "query" : "queries"} run</summary>${queries}</details>` : "") +
       `<div class="meta">${esc(a.provider)} · ${esc(a.model)} · ${a.seconds}s · ${a.input_tokens} tokens in, ${a.output_tokens} out${cost}</div>`;
   } catch (e) {
     box.innerHTML = `<p class="error">Could not reach the server: ${esc(e.message)}</p>`;

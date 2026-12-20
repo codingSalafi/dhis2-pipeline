@@ -82,7 +82,7 @@ def run_tool(name: str, raw_input, answer: Answer) -> tuple[str, bool]:
     except Exception as exc:  # a database error, such as a wrong column name
         record["outcome"] = f"error: {exc}".strip()
         return f"Database error: {exc}".strip(), True
-    record["outcome"] = f"{result['row_count']} rows" + (" (cut off at 200)" if result["truncated"] else "")
+    record["outcome"] = f"{result['row_count']} row{'' if result['row_count'] == 1 else 's'}" + (" (cut off at 200)" if result["truncated"] else "")
     return json.dumps(result, default=str), False
 
 

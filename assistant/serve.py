@@ -7,6 +7,7 @@ import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from .providers import PROVIDERS, ask, load_env
 
@@ -23,9 +24,10 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path == "/":
+        path = urlsplit(self.path).path  # ignore ?q=... on shared question links
+        if path == "/":
             self._send(200, PAGE, "text/html; charset=utf-8")
-        elif self.path == "/api/providers":
+        elif path == "/api/providers":
             # Which providers already have a key and model in .env (never the key itself).
             info = {name: {"has_key": bool(os.environ.get(s["key"])),
                            "model": os.environ.get(s["model"]) or s["default_model"] or ""}
